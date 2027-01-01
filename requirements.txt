@@ -7,7 +7,7 @@ numpy
 joblib
 pandas
 nltk
-PyQt5==5.15.11
+PyQt5==5.15.13
 scikit-learn
 gensim
 PyQtWebEngine
