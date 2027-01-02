@@ -8,8 +8,6 @@
 ![PyQt5](https://img.shields.io/badge/PyQt5-5.15.10-green.svg)
 ![OpenAI](https://img.shields.io/badge/OpenAI-GPT--3.5--turbo-orange.svg)
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
-![Pylint](https://github.com/ChenPu2002/medical_chatbot/actions/workflows/pylint.yml/badge.svg)
-![Tests](https://github.com/ChenPu2002/medical_chatbot/actions/workflows/tests.yml/badge.svg)
 
 *An intelligent medical chatbot that combines machine learning and AI to provide personalized health assistance*
 
