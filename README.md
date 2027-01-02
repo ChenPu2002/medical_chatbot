@@ -46,12 +46,33 @@ The local Tree Model provides full functionality without requiring external API 
 
 ### Installation
 
+**Option A — pip (recommended, no conda needed)**
+
 1. **Clone the repository**
    ```bash
-   # Replace 'your-username' with your GitHub username if you have forked the repository
    git clone https://github.com/your-username/medical_chatbot.git
    cd medical_chatbot
    ```
+
+2. **Create a virtual environment and install**
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate
+   pip install -r requirements.txt
+   ```
+
+3. **Run it**
+   ```bash
+   python main.py
+   ```
+
+> 💡 **No OpenAI key needed**: the default **Tree mode** (local Random Forest / SVM)
+> runs fully offline. An API key is only required if you switch the model
+> dropdown to "API" mode.
+
+**Option B — conda**
+
+1. **Clone the repository** (as above)
 
 2. **Create and activate conda environment**
    ```bash

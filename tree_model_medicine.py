@@ -49,8 +49,9 @@ def check_pattern(search_list, user_input):
     """Check if input pattern matches any item in search list."""
     pred_list = []
     user_input = user_input.replace(' ', '_')
-    patt = f"{user_input}"
-    regexp = re.compile(patt)
+    # Escape user input: raw regex compilation crashed on "(" and
+    # matched the whole dictionary on ".*"
+    regexp = re.compile(re.escape(user_input), re.IGNORECASE)
     pred_list = [item for item in search_list if regexp.search(item)]
     if len(pred_list) > 0:
         return 1, pred_list
