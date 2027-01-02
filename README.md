@@ -1,266 +1,129 @@
-> **➡️ Evolution notice (2027):** this course project has been redesigned as a teaching repository — a rewritten, bilingual, adaptive-questioning version lives at **[build-your-first-ml-chatbot](https://github.com/ChenPu2002/build-your-first-ml-chatbot)**. This repo remains as the working original (PyQt desktop app); dependency bots are retired to keep it quiet.
-
-# 🏥 ChatDoctor - AI-Powered Health Assistant
+# ChatDoctor — Desktop Health Information Assistant
 
 <div align="center">
 
-![Python](https://img.shields.io/badge/python-v3.8+-blue.svg)
-![PyQt5](https://img.shields.io/badge/PyQt5-5.15.10-green.svg)
-![OpenAI](https://img.shields.io/badge/OpenAI-GPT--3.5--turbo-orange.svg)
-![License](https://img.shields.io/badge/license-MIT-blue.svg)
+![Python](https://img.shields.io/badge/python-3.12%2B-0E6BA8.svg)
+![PyQt5](https://img.shields.io/badge/PyQt5-5.15.11%2B-1B7A68.svg)
+![CI](https://github.com/ChenPu2002/medical_chatbot/actions/workflows/ci.yml/badge.svg)
+![License](https://img.shields.io/badge/license-MIT-546A76.svg)
 
-*An intelligent medical chatbot that combines machine learning and AI to provide personalized health assistance*
-
-**🏗️ Developed in Hong Kong, April 2024**
+*A desktop health information assistant combining offline ML symptom checking, medicine lookup, and OpenAI-compatible LLM consultation with integrated local RAG.*
 
 </div>
 
-## 📅 Project Timeline & Important Notes
+> **Medical Disclaimer:** ChatDoctor is intended strictly for educational and informational reference. It is not a medical device and does not provide clinical diagnoses or prescriptions. Always consult a qualified healthcare professional for medical advice, diagnosis, or treatment.
 
-This project was developed in **Hong Kong during April 2024**, when OpenAI's API was still directly accessible from Hong Kong. 
+---
 
-> **⚠️ Important**: As of late 2024, OpenAI API access from Hong Kong has been restricted. If you're running this project from Hong Kong or other restricted regions, you may need to:
-> - Use a VPN service to access OpenAI API
-> - Consider alternative API providers
-> - Use only the local Tree Model mode (which works offline)
+## Features
 
-The local Tree Model provides full functionality without requiring external API access.
+- **Offline Local Check (`Local Check` mode)** — runs 100% locally with zero API keys or network access:
+  - **Symptom Checker**: fuzzy spell correction + deterministic discriminative follow-up questions + Random Forest disease prediction with confidence scores and precautions.
+  - **Medicine Lookup**: fast cached substring search over `data/medicine_use.csv` to view documented medicine uses.
+- **LLM Consultation + Integrated Local RAG (`AI Consult` mode)**:
+  - Works with OpenAI or any OpenAI-compatible endpoint via `OPENAI_BASE_URL` (e.g., DeepSeek, Qwen, proxy gateways, or local Ollama).
+  - **Built-in Local RAG**: TF-IDF retrieval with on-disk caching over the bundled medical knowledge triples (`data/rag_data/`), plus optional user-mounted `.txt`/`.md` notes via `RAG_CORPUS_DIR` — no external vector DB or cloud file upload required.
+  - Expandable citation panel showing which local references grounded each answer.
+- **Modern Clinical Desktop UI (PyQt5 + QWebEngineView)**:
+  - Segmented mode switcher, live RAG toggle, clickable quick-reply chips (symptoms, Yes/No, medicine selections), asynchronous background requests with typing indicators, and safe JSON/Markdown rendering.
 
-## 🌟 Features
+---
 
-- **🤖 Dual AI System**: Choose between local ML models (Random Forest/SVM) and OpenAI GPT-3.5-turbo
-- **🎯 Disease Prediction**: Symptom-based disease prediction using trained machine learning models
-- **💊 Medicine Information**: Comprehensive medicine database with usage information
-- **🖥️ Modern GUI**: Beautiful PyQt5 interface with web-based chat display
-- **🔍 Smart Search**: Fuzzy matching for symptom recognition and spell correction
-- **📊 Model Visualization**: Jupyter notebook with model accuracy analysis
-- **🔧 RAG Support**: Retrieval-Augmented Generation for enhanced responses (optional)
-
-## 🚀 Quick Start
+## Quick Start
 
 ### Prerequisites
 
-- Python 3.8+
-- Conda package manager
-- OpenAI API key (for API mode)
+- **Python 3.12+**
+- *(Optional)* An OpenAI or OpenAI-compatible API key — only needed for **AI Consult** mode. **Local Check** works completely offline.
 
-### Installation
+### Install & Run
 
-**Option A — pip (recommended, no conda needed)**
+```bash
+git clone https://github.com/ChenPu2002/medical_chatbot.git
+cd medical_chatbot
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/your-username/medical_chatbot.git
-   cd medical_chatbot
-   ```
-
-2. **Create a virtual environment and install**
-   ```bash
-   python3 -m venv .venv
-   source .venv/bin/activate
-   pip install -r requirements.txt
-   ```
-
-3. **Run it**
-   ```bash
-   python main.py
-   ```
-
-> 💡 **No OpenAI key needed**: the default **Tree mode** (local Random Forest / SVM)
-> runs fully offline. An API key is only required if you switch the model
-> dropdown to "API" mode.
-
-**Option B — conda**
-
-1. **Clone the repository** (as above)
-
-2. **Create and activate conda environment**
-   ```bash
-   conda env create -f environment.yml
-   conda activate medical_chatbot
-   ```
-
-3. **Set up OpenAI API key** (Required for API mode)
-
-   Copy `.env.example` to `.env` and fill in your key:
-   ```bash
-   cp .env.example .env
-   # then edit .env and set OPENAI_API_KEY=your_actual_key
-   ```
-
-   > **🌏 Regional Note**: If you're in Hong Kong or other restricted regions, consider using the Tree Model mode instead, which works completely offline.
-
-4. **Run the application**
-   ```bash
-   python main.py
-   ```
-
-> **Note**: First loading may take around 1 minute, but subsequent loads will be faster (< 10 seconds)
-
-## 🎮 Usage
-
-### Getting Started
-
-1. Launch the application using `python main.py`
-2. Choose your preferred model:
-   - **Tree Model**: Local ML-based prediction (faster, offline)
-   - **API Model**: OpenAI GPT-3.5-turbo (more conversational, requires internet)
-3. Start chatting about your health concerns!
-
-### Model Modes
-
-#### 🌳 Tree Model (Local ML)
-- Uses Random Forest and SVM classifiers
-- Trained on medical datasets
-- Provides disease predictions based on symptoms
-- Works offline
-- Includes medicine information lookup
-
-#### 🤖 API Model (OpenAI)
-- Powered by GPT-3.5-turbo
-- More conversational and context-aware
-- Requires OpenAI API key
-- Online connectivity required
-
-## 📁 Project Structure
-
-```
-├── main.py                              # Application entry point
-├── gui.py                               # PyQt5 GUI implementation
-├── middleware.py                        # Model routing and logic
-├── tree_model_medicine.py              # Local ML disease prediction
-├── api_model.py                         # OpenAI API integration
-├── disease_prediction_model_generator.py # Model training script
-├── inference_model_training.ipynb       # Model analysis and visualization
-├── environment.yml                      # Conda environment configuration
-├── requirements.txt                     # Pip runtime dependencies (mirrors environment.yml)
-├── requirements-test.txt                # Pip dependencies for running tests
-├── .env.example                         # Template for environment variables (API keys)
-├── docs/                                # 📚 Project knowledge base (architecture, dev guide, CI/CD, data, FAQ)
-├── tests/                               # Unit tests (pytest)
-├── data/                                # Training and reference data
-│   ├── training.csv                     # ML training dataset
-│   ├── symptom_Description.csv          # Disease descriptions
-│   ├── symptom_precaution.csv          # Medical precautions
-│   ├── medicine_use.csv                 # Medicine database
-│   ├── fuzzy_dictionary_unique.txt      # Fuzzy matching dictionary
-│   └── rag_data/                        # RAG-specific data
-├── model/                               # Trained ML models
-│   ├── rfc.model                        # Random Forest model
-│   └── svc.model                        # SVM model
-└── RAG_code/                            # RAG implementation (optional)
-    ├── api_model_rag.py                 # RAG-enhanced API model
-    └── middleware_rag.py                # RAG middleware
+python3.12 -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -e .
 ```
 
-## 🔧 Technical Details
+Launch the desktop app:
 
-### Machine Learning Models
+```bash
+chatdoctor
+# or
+python main.py
+```
 
-- **Random Forest Classifier**: Primary prediction model
-- **Support Vector Machine**: Secondary prediction model
-- **Training Data**: Kaggle medical dataset with symptom-disease mappings
-- **Features**: 132 symptom features for disease classification
+### Configure AI Consult & Optional External RAG Corpus
 
-### Key Components
+Copy `.env.example` to `.env` and fill in what you need:
 
-| Component | Description |
-|-----------|-------------|
-| `main.py` | Application launcher with PyQt5 setup |
-| `gui.py` | Complete GUI implementation with chat interface |
-| `middleware.py` | Smart routing between Tree and API models |
-| `tree_model_medicine.py` | ML-based disease prediction engine |
-| `api_model.py` | OpenAI GPT integration with conversation history |
+```bash
+cp .env.example .env
+```
 
-### Data Sources
+```env
+OPENAI_API_KEY=your_api_key_here
+OPENAI_MODEL=gpt-4o-mini
+# Optional: use any OpenAI-compatible endpoint
+# OPENAI_BASE_URL=https://api.openai.com/v1
+# Optional: mount additional local .txt/.md medical notes for RAG
+# RAG_CORPUS_DIR=/path/to/your/notes
+```
 
-- **Training Dataset**: Comprehensive symptom-disease mapping
-- **Medicine Database**: 17MB database with medicine information
-- **Symptom Descriptions**: Detailed disease information
-- **Precautions**: Medical advice and precautionary measures
+---
 
-## 🖥️ Platform Compatibility
+## Project Structure
 
-- **macOS**: Optimal experience (recommended)
-- **Windows**: Fully functional with minor GUI sizing differences
-- **Linux**: Compatible (requires Qt5 dependencies)
+```text
+├── pyproject.toml                       # Package metadata, dependencies, pytest & ruff config
+├── main.py                              # Convenience launcher (`python main.py`)
+├── disease_prediction_model_generator.py # Offline Random Forest retraining script
+├── inference_model_training.ipynb       # Exploratory model evaluation notebook
+├── src/chatdoctor/
+│   ├── main.py                          # CLI entry point (`chatdoctor`)
+│   ├── gui.py                           # PyQt5 + QWebEngineView desktop UI
+│   ├── predictors.py                    # TreePredictor & APIPredictor state machines
+│   ├── engine.py                        # Lazy-loaded DiseaseEngine & MedicineStore
+│   ├── llm.py                           # Lazy OpenAI-compatible client wrapper
+│   ├── rag.py                           # Local TF-IDF RAG retriever with disk cache
+│   └── paths.py                         # CWD-independent data/model/cache path resolution
+├── data/                                # Datasets & built-in medical knowledge triples
+├── model/rfc.model                      # Pretrained Random Forest classifier (auto-retrains if missing)
+├── tests/                               # Unit and offscreen GUI tests (pytest)
+└── docs/                                # Architecture, development, CI/CD, data, and FAQ docs
+```
 
-## 🔬 Model Performance
+---
 
-The project includes detailed model analysis in `inference_model_training.ipynb` showing:
-- Accuracy comparisons between different algorithms
-- Feature importance analysis
-- Cross-validation results
-- Performance metrics visualization
+## Development & Testing
 
-## 🚧 Optional Features
+```bash
+pip install -e ".[dev]"
+ruff check src tests main.py disease_prediction_model_generator.py
+QT_QPA_PLATFORM=offscreen pytest --cov=chatdoctor tests/
+```
 
-### RAG (Retrieval-Augmented Generation)
-
-The `RAG_code/` directory contains enhanced versions with retrieval-augmented generation:
-- `api_model_rag.py`: RAG-enhanced OpenAI integration
-- `middleware_rag.py`: RAG-specific middleware
-
-> **Note**: RAG features are separate to maintain cost efficiency and performance in the main application.
-
-## 🛠️ Development
-
-### Training New Models
-
-To retrain the machine learning models:
+To retrain the local Random Forest model from `data/training.csv`:
 
 ```bash
 python disease_prediction_model_generator.py
 ```
 
-This will generate new `rfc.model` and `svc.model` files in the `model/` directory.
+---
 
-### Model Analysis
+## Documentation
 
-Open `inference_model_training.ipynb` in Jupyter to:
-- Analyze model performance
-- Visualize accuracy metrics
-- Compare different algorithms
-- Explore feature importance
-
-## 📚 Documentation
-
-For deeper technical details, see the project knowledge base in [`docs/`](./docs/README.md):
-
-- [Architecture](./docs/ARCHITECTURE.md) — module map and data flow
-- [Development Guide](./docs/DEVELOPMENT.md) — setup, running, training, testing, linting
-- [CI/CD Guide](./docs/CI_CD.md) — GitHub Actions workflows and automation bots
-- [Data Reference](./docs/DATA.md) — description of files in `data/` and `model/`
-- [FAQ](./docs/FAQ.md) — common issues and known limitations
-
-## 🤝 Contributing
-
-See [CONTRIBUTING.md](./CONTRIBUTING.md) for the full contribution workflow, including which CI checks run automatically on your pull request.
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes (add tests for new logic, see [docs/DEVELOPMENT.md](./docs/DEVELOPMENT.md))
-4. Test thoroughly (`pytest tests/` and `pylint $(git ls-files '*.py')`)
-5. Submit a pull request
-
-## 📄 License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## ⚠️ Disclaimer
-
-This application is for educational and informational purposes only. It should not be used as a substitute for professional medical advice, diagnosis, or treatment. Always consult with qualified healthcare providers for medical concerns.
-
-## 🙏 Acknowledgments
-
-- Medical datasets from Kaggle
-- OpenAI for GPT-3.5-turbo API
-- PyQt5 for the GUI framework
-- scikit-learn for machine learning models
+- [Architecture](./docs/ARCHITECTURE.md) — module boundaries, state machine, and RAG data flow
+- [Development Guide](./docs/DEVELOPMENT.md) — local setup, testing, linting, and retraining
+- [Data Reference](./docs/DATA.md) — datasets, built-in knowledge triples, and `RAG_CORPUS_DIR`
+- [CI/CD Guide](./docs/CI_CD.md) — GitHub Actions quality gate
+- [FAQ](./docs/FAQ.md) — common questions and regional API tips
+- [Changelog](./CHANGELOG.md) — version history
 
 ---
 
-<div align="center">
-Made with ❤️ for better healthcare accessibility
-</div>
+## License
 
+MIT License — see [LICENSE](./LICENSE) for details.

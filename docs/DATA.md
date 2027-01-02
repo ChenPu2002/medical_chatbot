@@ -1,29 +1,29 @@
-# 🗂️ 数据与模型说明
+# Data & Model Reference
 
-## `data/` 目录
+## `data/` Directory
 
-| 文件/目录 | 说明 |
-|-----------|------|
-| `training.csv` | 主训练集：132 个症状特征列 + `prognosis`（疾病标签）列，`tree_model_medicine.py` 与 `disease_prediction_model_generator.py` 都依赖它 |
-| `dataset.csv` | 与 `training.csv` 结构相同的原始/备用数据集 |
-| `symptom_Description.csv` | 疾病名称 -> 疾病描述文本，两列：`Disease, Description` |
-| `symptom_precaution.csv` | 疾病名称 -> 最多 4 条注意事项，列：`Disease, Precaution_1..4` |
-| `medicine_use.csv` | 药品名称 -> 最多多条用途说明，供 `middleware.response_maker_med` 模糊搜索使用 |
-| `fuzzy_dictionary_unique.txt` | 症状/术语词典，供 `spellwise.Levenshtein` 做拼写纠错（`TreePredictor.fuzzy_searcher`） |
-| `rag_data/*.txt` | 医学教材文本（解剖学、生理学、内科学等），供 `RAG_code/api_model_rag.py` 建立向量库使用，与主流程无关 |
+| Path | Description |
+| --- | --- |
+| `training.csv` | Primary ML training set: 132 binary symptom features + `prognosis` target column |
+| `dataset.csv` | Raw symptom-disease dataset retained for reference and notebook exploration |
+| `symptom_Description.csv` | Disease name → plain-language description (`Disease, Description`) |
+| `symptom_precaution.csv` | Disease name → up to 4 precautionary steps (`Disease, Precaution_1..4`) |
+| `medicine_use.csv` | Medicine catalog (`name, use0..use4`) indexed lazily by `MedicineStore` |
+| `fuzzy_dictionary_unique.txt` | Symptom vocabulary loaded once by `FuzzySymptomMatcher` |
+| `rag_data/*.txt` | 652 compact medical knowledge-triple files (`subject\trelation\tobject`) bundled for local RAG |
 
-> ⚠️ 修改 `training.csv` 的列结构（症状特征）后，必须重新运行 `disease_prediction_model_generator.py` 生成新模型，否则 `tree_model_medicine.py` 中 `symptoms_dict` 与模型输入维度会不匹配。
+## Mounting External RAG Documents
 
-## `model/` 目录
+Commercial textbooks are intentionally excluded from the repository to keep git history lean and license-clean. You can mount any local directory of `.txt` or `.md` clinical notes at runtime via `.env`:
 
-| 文件 | 说明 |
-|------|------|
-| `rfc.model` | `RandomForestClassifier`，`tree_model_medicine.get_advise` 实际使用的预测模型 |
-| `svc.model` | `SVC`（支持向量机），由训练脚本一并生成，主要用于 `inference_model_training.ipynb` 中的模型效果对比，当前主流程未直接调用 |
+```env
+RAG_CORPUS_DIR=/path/to/medical_notes
+```
 
-两者均通过 `joblib.dump` / `joblib.load` 序列化，重新训练时会被覆盖。
+`LocalKnowledgeRetriever` automatically detects changes in `data/rag_data/` and `RAG_CORPUS_DIR` using file size and modification timestamps, caching the TF-IDF index in `.cache/rag_index.joblib`.
 
-## 数据来源
+## `model/` Directory
 
-- 训练数据集与药品/症状说明来自 Kaggle 公开的症状-疾病数据集（详见根目录 README 的 Acknowledgments）。
-- `rag_data/` 中的教材文本仅用于 RAG 实验功能，属于可选扩展内容。
+| Path | Description |
+| --- | --- |
+| `model/rfc.model` | Serialized `RandomForestClassifier` trained on `data/training.csv`. If missing or incompatible with the installed `scikit-learn` version, `DiseaseEngine` retrains it automatically. |
