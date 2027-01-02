@@ -8,7 +8,7 @@ joblib
 pandas
 nltk
 PyQt5==5.15.11
-scikit-learn>=1.10  # retrained models need this floor
+scikit-learn>=1.10,<2  # matches the retrained pickles; 1.10 needs py>=3.12
 gensim
 PyQtWebEngine
 spellwise
