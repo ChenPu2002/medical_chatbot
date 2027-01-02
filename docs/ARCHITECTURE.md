@@ -1,35 +1,43 @@
-# Architecture Overview
+# Architecture Overview (v2.0 — ChatDoctor × `pi`)
 
 ## High-Level Design
 
-ChatDoctor is a PyQt5 desktop application organized as a single `src/chatdoctor` package with no duplicated RAG branch. It supports two complementary consultation modes:
+ChatDoctor v2.0 is a PyQt5 + `QWebEngineView` desktop workspace natively driven by a sandboxed **`pi --mode rpc`** subprocess (`@earendil-works/pi-coding-agent`). Instead of splitting offline ML and LLM chat into isolated modes, the LLM orchestrates ChatDoctor's deterministic local medical engines directly through four read-only tools and three Agent Skills, while `pi` manages streaming, tool loops, session trees, branching (`Fork`), and standalone HTML export.
 
-1. **Local Check (`TreePredictor`)**: 100% offline symptom checking (fuzzy matching + deterministic discriminative follow-up questions + Random Forest classifier) and cached medicine usage lookup.
-2. **AI Consult (`APIPredictor`)**: multi-turn OpenAI-compatible LLM chat with optional **integrated local RAG** (`LocalKnowledgeRetriever`) and citation display.
-
-## Module Map
+## Process & Module Map
 
 ```text
 main.py / `chatdoctor` CLI
   └── chatdoctor.main
-        └── chatdoctor.gui (ChatWindow, QWebChannel bridge, QThread ResponseWorker)
-              └── chatdoctor.predictors
-                    ├── TreePredictor  ──> chatdoctor.engine (DiseaseEngine, MedicineStore)
-                    └── APIPredictor   ──> chatdoctor.llm    (LLMClient)
-                                       └── chatdoctor.rag    (LocalKnowledgeRetriever)
+        └── chatdoctor.gui (ChatWindow, Sidebar, TopBar, QWebChannel, _PiEventBridge)
+              ├── chatdoctor.gui_template (HTML/CSS/JS streaming canvas, Tool Timeline, Brief card)
+              ├── chatdoctor.pi_sessions  (session scanner, transcript normalizer, /skill expansion)
+              └── chatdoctor.pi_runtime   (PiRpcClient — strict binary LF JSONL over stdin/stdout)
+                    │
+                    ▼  subprocess: pi --mode rpc --no-builtin-tools --no-extensions --no-skills --no-mcp
+                  pi_extension/index.ts (DeepSeek / Custom providers + 4 read-only medical tools)
+                  skills/{triage,meds,brief}/SKILL.md
+                    │
+                    ▼  stdin/stdout JSON: python -m chatdoctor.tools <tool>
+                  chatdoctor.tools
+                    ├── chatdoctor.engine (DiseaseEngine, FuzzySymptomMatcher, MedicineStore)
+                    └── chatdoctor.rag    (LocalKnowledgeRetriever — TF-IDF + disk cache)
 ```
 
 | Module | Responsibility |
 | --- | --- |
-| `chatdoctor/paths.py` | CWD-independent resolution for `data/`, `model/`, `.cache/`, and `RAG_CORPUS_DIR`. |
+| `chatdoctor/paths.py` | CWD-independent resolution for `data/`, `model/`, `.cache/`, `.chatdoctor/sessions/`, `pi_extension/`, `skills/`, and `RAG_CORPUS_DIR`. |
 | `chatdoctor/engine.py` | Lazy-loaded `DiseaseEngine` (auto-retrains `rfc.model` if missing/incompatible), cached `FuzzySymptomMatcher`, deterministic follow-up ranking, and cached `MedicineStore`. |
-| `chatdoctor/rag.py` | Lightweight local TF-IDF retriever (`LocalKnowledgeRetriever`) supporting built-in medical knowledge triples and user-mounted `.txt`/`.md` files, with fingerprinted disk caching. |
-| `chatdoctor/llm.py` | Lazy multi-provider wrapper (`LLMClient`) with DeepSeek auto-detection, OpenAI/custom `base_url` support, `.env` persistence (`save_env_settings`), and user-friendly `LLMError` handling. |
-| `chatdoctor/predictors.py` | Explicit `TreePhase` state machine (`TreePredictor`) and multi-turn RAG-aware `APIPredictor`, returning unified `PredictorReply` payloads (text, quick-reply chips, RAG citations). |
-| `chatdoctor/gui.py` | PyQt5 main window + embedded HTML/CSS/JS chat view communicating via JSON-serialized calls and `QWebChannel`; runs inference in a background `QThread`. |
+| `chatdoctor/rag.py` | Local TF-IDF retriever (`LocalKnowledgeRetriever`) over built-in medical knowledge triples and user-mounted `.txt`/`.md` files with fingerprinted disk caching. |
+| `chatdoctor/tools.py` | Deterministic medical tools API and stdin/stdout JSON CLI (`predict_disease`, `lookup_medicine`, `search_medical_kb`, `generate_visit_brief`). |
+| `chatdoctor/pi_extension/index.ts` | Native `pi` extension registering DeepSeek (`deepseek-chat`, `deepseek-reasoner`), optional custom OpenAI-compatible endpoints, and the four read-only medical tools with abort propagation. |
+| `chatdoctor/skills/*/SKILL.md` | Agent Skills (`/triage`, `/meds`, `/brief`) loaded on demand by `pi --skill`. |
+| `chatdoctor/pi_sessions.py` | `.jsonl` consultation tree scanner (`Today` / `Earlier`), multi-turn tool-loop transcript normalizer, and shorthand slash-skill expansion. |
+| `chatdoctor/pi_runtime.py` | `PiRpcClient` managing the sandboxed `pi` subprocess with binary LF framing, background stdout/stderr pumps, request-ID correlation, and typed `PiRpcEvent` streaming. |
+| `chatdoctor/gui.py` & `gui_template.py` | PyQt5 desktop workspace with session sidebar, Fork/Export HTML/Settings controls, live streaming Markdown, collapsible tool timelines, and inline Pre-Visit Clinical Brief cards. |
 
-## Key Engineering Guarantees
+## Security & Sandboxing Guarantees
 
-- **Zero import-time disk I/O**: importing `chatdoctor.engine`, `chatdoctor.rag`, or `chatdoctor.llm` does not read CSVs, load models, or require an API key.
-- **XSS / JS-injection safety**: all Python → JS updates pass through `json.dumps` (`build_js_call`), and Markdown rendering HTML-escapes raw text before formatting.
-- **Clean session isolation**: `New session` resets both predictors' internal state and conversation history completely.
+- **No shell or file-mutation tools**: `pi` is launched with `--no-builtin-tools --no-extensions --no-skills --no-prompt-templates --no-themes --no-context-files --no-mcp`, exposing only ChatDoctor's four read-only medical tools (`readOnlyHint: true`, `destructiveHint: false`).
+- **Credentials never in argv or Git**: API keys are passed strictly through child-process environment variables, stored only in git-ignored `.env`, and `.chatdoctor/` session files are git-ignored.
+- **Strict framing & XSS safety**: RPC framing splits exclusively on LF (`0x0A`) over raw bytes (preserving `U+2028`/`U+2029` inside JSON strings); all Python → JS calls go through `build_js_call()` with `</` and separator escaping, and Markdown rendering HTML-escapes raw text first.

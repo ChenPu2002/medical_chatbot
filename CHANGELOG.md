@@ -2,6 +2,17 @@
 
 All notable changes to ChatDoctor are documented in this file.
 
+## [2.0.0] - 2027-01-03
+
+### Added
+- **Native `pi --mode rpc` runtime (`chatdoctor.pi_runtime`, `chatdoctor.pi_sessions`)**: long-lived sandboxed subprocess controller using strict binary LF JSONL framing, continuous stdout/stderr readers, typed streaming event dispatch, persistent `.chatdoctor/sessions/*.jsonl` consultation history, branching (`Fork`), and standalone `Export HTML` reports.
+- **Sandboxed medical tools backend (`chatdoctor.tools`) & `pi` extension (`src/chatdoctor/pi_extension/`)**: registers DeepSeek (`deepseek-chat`, `deepseek-reasoner`) and custom OpenAI-compatible providers plus four read-only local medical tools (`predict_disease`, `lookup_medicine`, `search_medical_kb`, `generate_visit_brief`) while running `pi` with `--no-builtin-tools --no-extensions --no-skills --no-context-files --no-mcp`.
+- **Modular medical Agent Skills (`src/chatdoctor/skills/`)**: added `/triage`, `/meds`, and `/brief` workflows following the Agent Skills specification.
+- **Redesigned ChatDoctor × `pi` Desktop Workspace (`chatdoctor.gui`, `chatdoctor.gui_template`)**: left consultation history sidebar (`Today` / `Earlier`), real-time token streaming with instant `Stop` (`abort`), collapsible Agent Tool Call timelines (confidence bars, medicine tables, RAG provenance cards), inline Pre-Visit Clinical Brief cards, slash-skill composer bar, and Settings runtime hot-restart.
+
+### Changed
+- Replaced the legacy dual-mode (`Local Check` vs `AI Consult`) UI with a unified agentic workspace where the LLM autonomously orchestrates local ML prediction, medicine lookup, and local RAG tools per turn.
+
 ## [1.0.0] - 2027-01-03
 
 ### Added
