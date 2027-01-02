@@ -14,7 +14,16 @@ from typing import Any
 
 def build_js_call(fn_name: str, *args: Any) -> str:
     """Safely serialize arguments into a ``window.chatApi.<fn>(...)`` invocation."""
-    encoded = ", ".join(json.dumps(arg, ensure_ascii=False) for arg in args)
+    parts: list[str] = []
+    for arg in args:
+        serialized = (
+            json.dumps(arg, ensure_ascii=False)
+            .replace("</", "<\\/")
+            .replace("\u2028", "\\u2028")
+            .replace("\u2029", "\\u2029")
+        )
+        parts.append(serialized)
+    encoded = ", ".join(parts)
     return f"window.chatApi && window.chatApi.{fn_name}({encoded});"
 
 
