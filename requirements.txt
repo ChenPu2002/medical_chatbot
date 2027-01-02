@@ -1,16 +1,10 @@
-# Pip-installable runtime dependencies for the project, mirroring the "pip:"
-# section of environment.yml (which is the source of truth for conda users).
-# Kept separate so CI workflows (pip-audit, tests) can install them without
-# requiring conda. sklearn is floored so the shipped pickled models load safely.
-# to avoid incompatibilities with the newer numpy resolved by pip.
-numpy
-joblib
-pandas
-nltk
-PyQt5==5.15.11
-scikit-learn>=1.10,<2  # matches the retrained pickles; 1.10 needs py>=3.12
-gensim
-PyQtWebEngine
-spellwise
-openai
-python-dotenv
+# Runtime dependencies for ChatDoctor (source of truth: pyproject.toml).
+joblib>=1.4
+numpy>=1.26
+openai>=1.40
+pandas>=2.2
+PyQt5>=5.15.11
+PyQtWebEngine>=5.15.6
+python-dotenv>=1.0
+scikit-learn>=1.10,<2
+spellwise>=0.8
