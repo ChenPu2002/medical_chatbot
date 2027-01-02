@@ -48,6 +48,34 @@ def cache_dir() -> Path:
     return project_root() / ".cache"
 
 
+def sessions_dir() -> Path:
+    """Return the directory holding local ``pi`` consultation session trees."""
+    override = os.getenv("CHATDOCTOR_SESSIONS_DIR")
+    if override:
+        return Path(override).expanduser().resolve()
+    return project_root() / ".chatdoctor" / "sessions"
+
+
+def package_dir() -> Path:
+    """Return the installed ``chatdoctor`` package directory."""
+    return Path(__file__).resolve().parent
+
+
+def pi_extension_path() -> Path:
+    """Return the entry file of the bundled ChatDoctor ``pi`` extension."""
+    return package_dir() / "pi_extension" / "index.ts"
+
+
+def pi_system_prompt_path() -> Path:
+    """Return the medical safety system prompt file for ``pi``."""
+    return package_dir() / "pi_extension" / "system_prompt.md"
+
+
+def skills_dir() -> Path:
+    """Return the directory containing bundled medical Agent Skills."""
+    return package_dir() / "skills"
+
+
 def rag_corpus_dirs() -> list[Path]:
     """Return built-in and optional user-mounted RAG corpus directories.
 
