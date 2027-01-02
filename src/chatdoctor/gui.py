@@ -437,7 +437,7 @@ class ChatWindow(QMainWindow):
     def _build_sidebar(self) -> QFrame:
         sidebar = QFrame()
         sidebar.setObjectName("Sidebar")
-        sidebar.setFixedWidth(264)
+        sidebar.setFixedWidth(276)
         layout = QVBoxLayout(sidebar)
         layout.setContentsMargins(14, 16, 14, 14)
         layout.setSpacing(12)
@@ -463,7 +463,7 @@ class ChatWindow(QMainWindow):
         top_line.addWidget(brand_title)
         top_line.addWidget(brand_badge)
         top_line.addStretch(1)
-        brand_sub = QLabel("Sandboxed Health Workspace")
+        brand_sub = QLabel("Clinical Agent Workspace")
         brand_sub.setObjectName("BrandSub")
         title_col.addLayout(top_line)
         title_col.addWidget(brand_sub)
@@ -540,6 +540,7 @@ class ChatWindow(QMainWindow):
         self.session_title_label = QLabel("New consultation")
         self.session_title_label.setObjectName("SessionTitle")
         self.session_title_label.setFixedHeight(26)
+        self.session_title_label.setMaximumWidth(420)
 
         self.model_pill = QLabel("DeepSeek · deepseek-chat")
         self.model_pill.setObjectName("ModelPill")
@@ -762,8 +763,12 @@ class ChatWindow(QMainWindow):
                 hdr.setObjectName("SectionHeader")
                 self._sessions_layout.addWidget(hdr)
 
-            btn = QPushButton(f"{sess.title}\n{sess.updated_label} · {sess.message_count} msgs")
+            short_title = sess.title if len(sess.title) <= 27 else sess.title[:26].rstrip() + "…"
+            # Escape '&' so Qt QPushButton does not interpret it as an Alt+mnemonic underline.
+            safe_title = short_title.replace("&", "&&")
+            btn = QPushButton(f"{safe_title}\n{sess.updated_label} · {sess.message_count} msgs")
             btn.setObjectName("SessionRow")
+            btn.setToolTip(sess.title)
             btn.setCursor(Qt.PointingHandCursor)
             is_active = bool(self._current_session_path and sess.path == self._current_session_path)
             btn.setProperty("active", "true" if is_active else "false")
