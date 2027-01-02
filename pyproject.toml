@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "chatdoctor"
-version = "1.0.0"
-description = "Desktop health information assistant combining offline ML symptom checking, medicine lookup, and LLM + local RAG."
+version = "2.0.0"
+description = "Sandboxed desktop health workspace powered by pi RPC, local ML symptom checking, medicine catalog, and TF-IDF RAG."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.12"
@@ -33,6 +33,13 @@ chatdoctor = "chatdoctor.main:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+chatdoctor = [
+    "pi_extension/*.ts",
+    "pi_extension/*.md",
+    "skills/*/*.md",
+]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
