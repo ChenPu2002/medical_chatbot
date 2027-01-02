@@ -1,3 +1,5 @@
+> **➡️ Evolution notice (2027):** this course project has been redesigned as a teaching repository — a rewritten, bilingual, adaptive-questioning version lives at **[build-your-first-ml-chatbot](https://github.com/ChenPu2002/build-your-first-ml-chatbot)**. This repo remains as the working original (PyQt desktop app); dependency bots are retired to keep it quiet.
+
 # 🏥 ChatDoctor - AI-Powered Health Assistant
 
 <div align="center">
