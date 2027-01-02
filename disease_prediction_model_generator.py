@@ -1,24 +1,39 @@
-"""Script to train and save disease prediction models."""
-import os
-import pandas as pd
+"""Train and save the local Random Forest disease prediction model."""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
 import joblib
+import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.svm import SVC
 
-train = pd.read_csv('data/training.csv')
-cols = train.columns
-x = train[cols[:-1]]
-y = train['prognosis']
+ROOT = Path(__file__).resolve().parent
+SRC = ROOT / "src"
+if str(SRC) not in sys.path:
+    sys.path.insert(0, str(SRC))
 
-rfc = RandomForestClassifier()
-rfc.fit(x, y)
-svc = SVC()
-svc.fit(x, y)
+from chatdoctor.paths import data_dir, model_dir  # noqa: E402
 
-# Create the model directory if it doesn't exist
-if not os.path.exists('model'):
-    os.makedirs('model')
 
-# Save the models
-joblib.dump(rfc, 'model/rfc.model')
-joblib.dump(svc, 'model/svc.model')
+def train_and_save() -> Path:
+    """Train the Random Forest classifier on ``data/training.csv`` and persist it."""
+    train = pd.read_csv(data_dir() / "training.csv")
+    cols = list(train.columns[:-1])
+    x = train[cols]
+    y = train["prognosis"]
+
+    rfc = RandomForestClassifier(n_estimators=100, random_state=42)
+    rfc.fit(x, y)
+
+    out_dir = model_dir()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out_path = out_dir / "rfc.model"
+    joblib.dump(rfc, out_path)
+    return out_path
+
+
+if __name__ == "__main__":
+    saved = train_and_save()
+    print(f"Saved Random Forest model to {saved}")

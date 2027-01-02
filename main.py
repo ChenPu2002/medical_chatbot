@@ -1,17 +1,16 @@
-"""Main entry point for ChatDoctor application."""
+"""Backward-compatible root launcher for ChatDoctor (``python main.py``)."""
+
+from __future__ import annotations
+
 import sys
-from PyQt5.QtWidgets import QApplication
-from gui import ChatWindow as GUI
+from pathlib import Path
 
-print("The first loading may be longer, for around 1 minute, "
-      "but the following loading speed will be faster, only need less than 10 seconds.")
+ROOT = Path(__file__).resolve().parent
+SRC = ROOT / "src"
+if str(SRC) not in sys.path:
+    sys.path.insert(0, str(SRC))
 
-if __name__ == '__main__':
-    # code for running the GUI
-    app = QApplication(sys.argv)
-    app.setStyle('Fusion')  # Set the style to 'Fusion' for a modern look
-    gui = GUI()
-    gui.show()
+from chatdoctor.main import main  # noqa: E402
 
-    # click system exit to close the GUI
-    sys.exit(app.exec_())
+if __name__ == "__main__":
+    sys.exit(main())

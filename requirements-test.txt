@@ -1,5 +1,5 @@
-# Additional dependencies (on top of requirements.txt) needed to run the test
-# suite in CI.
+# Development and test dependencies (source of truth: pyproject.toml [dev]).
 -r requirements.txt
-pytest
-pytest-cov
+pytest>=8.0
+pytest-cov>=5.0
+ruff>=0.8
