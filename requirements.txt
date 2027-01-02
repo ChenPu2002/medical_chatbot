@@ -1,14 +1,14 @@
 # Pip-installable runtime dependencies for the project, mirroring the "pip:"
 # section of environment.yml (which is the source of truth for conda users).
 # Kept separate so CI workflows (pip-audit, tests) can install them without
-# requiring conda. scikit-learn is left unpinned here (unlike environment.yml)
+# requiring conda. sklearn is floored so the shipped pickled models load safely.
 # to avoid incompatibilities with the newer numpy resolved by pip.
 numpy
 joblib
 pandas
 nltk
 PyQt5==5.15.11
-scikit-learn
+scikit-learn>=1.10,<2  # matches the retrained pickles; 1.10 needs py>=3.12
 gensim
 PyQtWebEngine
 spellwise

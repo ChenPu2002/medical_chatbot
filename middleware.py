@@ -31,13 +31,17 @@ class TreePredictor:
         self.current_response = response
 
     def fuzzy_searcher(self, user_input):
-        """Search for fuzzy matches of input text."""
+        """Search for fuzzy matches of input text, word by word.
+
+        Trying the whole phrase fails for "headache and fever", so each
+        word is matched separately and the first hit wins.
+        """
         algorithm = Levenshtein()
         algorithm.add_from_path("data/fuzzy_dictionary_unique.txt")
-        suggestions = algorithm.get_suggestions(user_input, max_distance=1)
-
-        if len(suggestions) > 0:
-            return suggestions[0]['word']
+        for word in user_input.split():
+            suggestions = algorithm.get_suggestions(word, max_distance=1)
+            if len(suggestions) > 0:
+                return suggestions[0]['word']
         return user_input
 
     def response_maker_med(self, input_value):
@@ -79,6 +83,8 @@ class TreePredictor:
     def response_maker(self, input_value):
         """Generate response for disease prediction queries."""
         if self.count == 0:
+            if not input_value.strip():
+                return "Please describe your main symptom in words."
             input_value = self.fuzzy_searcher(input_value)
             output, number, self.poss_list = td.get_poss_symptom(input_value)
             if number > 0:

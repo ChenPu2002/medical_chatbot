@@ -1,43 +1,16 @@
-name: Tests
-
+name: tests
 on:
   push:
-    paths:
-      - "**.py"
-      - "requirements.txt"
-      - "requirements-test.txt"
-      - ".github/workflows/tests.yml"
+    branches: [main]
   pull_request:
-    paths:
-      - "**.py"
-      - "requirements.txt"
-      - "requirements-test.txt"
-      - ".github/workflows/tests.yml"
-
 jobs:
   pytest:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    strategy:
-      matrix:
-        python-version: ["3.8", "3.9", "3.10"]
     steps:
       - uses: actions/checkout@v7
-      - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v7
+      - uses: actions/setup-python@v7
         with:
-          python-version: ${{ matrix.python-version }}
-          cache: "pip"
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements-test.txt
-      - name: Run tests with coverage
-        run: |
-          pytest --cov=tree_model_medicine --cov-report=xml --cov-report=term tests/
-      - name: Upload coverage report
-        uses: actions/upload-artifact@v7
-        with:
-          name: coverage-report-${{ matrix.python-version }}
-          path: coverage.xml
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements-test.txt
+      - run: pytest -q tests/
